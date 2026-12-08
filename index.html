@@ -159,8 +159,10 @@
     storico: null, storicoErrore: '',
     arm: { aperto: false, testo: '', errore: '' },
     ass: { tipo: 'Ferie', dal: '', al: '', ora: '', nota: '' }, assErrore: '', assMessaggio: '',
-    anticipo: null, accettoTogli: null, ultimaFoto: null
+    anticipo: null, accettoTogli: null, ultimaFoto: null,
+    rec: { codice: '', chiave: '', pin1: '', pin2: '' }
   };
+  function azzeraRec() { S.rec = { codice: '', chiave: '', pin1: '', pin2: '' }; }
 
   function leggiMem(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return MEM[k] || ''; } }
   function salvaMem(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { MEM[k] = v; } }
@@ -354,13 +356,13 @@
         '</div>' +
         '<form class="card campo" id="form-recupero" style="gap:10px" novalidate>' +
           '<label for="rec-codice">Codice personale</label>' +
-          '<input class="input input-codice" id="rec-codice" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.codiceAccesso || codice() || '') + '">' +
+          '<input class="input input-codice" id="rec-codice" data-rec="codice" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.rec.codice || S.codiceAccesso || codice() || '') + '">' +
           '<label for="rec-chiave">Codice di registrazione (dal responsabile)</label>' +
-          '<input class="input input-codice" id="rec-chiave" type="text" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="ABCD2345">' +
+          '<input class="input input-codice" id="rec-chiave" data-rec="chiave" type="text" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="ABCD2345" value="' + esc(S.rec.chiave) + '">' +
           '<label for="rec-pin1">PIN (6 cifre: anche lo stesso di prima)</label>' +
-          '<input class="input input-codice" id="rec-pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="6">' +
+          '<input class="input input-codice" id="rec-pin1" data-rec="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.rec.pin1) + '">' +
           '<label for="rec-pin2">Scrivilo di nuovo</label>' +
-          '<input class="input input-codice" id="rec-pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="6">' +
+          '<input class="input input-codice" id="rec-pin2" data-rec="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.rec.pin2) + '">' +
           (S.erroreAccesso ? '<span class="errore" role="alert">' + esc(S.erroreAccesso) + '</span>' : '') +
         '</form>' +
         '<div class="spazio"></div>' +
@@ -911,7 +913,7 @@
     S.occupato = true; S.erroreAccesso = ''; disegna();
     chiama('recuperaPin', cred({ codice: c, recupero: rec, nuovoPin: p1, descrizione: descriviTelefono() })).then(function (r) {
       S.occupato = false;
-      if (r.ok) { S.infoRecupero = ''; entrato(r, c, 'Telefono registrato: da ora timbri da qui. Il telefono vecchio non funziona più.'); }
+      if (r.ok) { S.infoRecupero = ''; azzeraRec(); entrato(r, c, 'Telefono registrato: da ora timbri da qui. Il telefono vecchio non funziona più.'); }
       else if (r.motivo === 'computer') vai('computer');
       else { S.erroreAccesso = r.messaggio; disegna(); }
     }).catch(function (e) { S.occupato = false; S.erroreAccesso = testoErrore(e); disegna(); });
@@ -1074,7 +1076,7 @@
     azzeraAnticipo();
     if (r.ok) {
       if (S.tipoScelto && S.vaVia && S.vaVia.motivo === 'Non sto bene') r.consiglio = 'Riguardati! Se domani non puoi venire, manda la malattia da «Ferie e permessi».';
-      S.tipoScelto = null; S.vaVia = null;
+      S.tipoScelto = null; S.vaVia = null; S.richiestaAssistita = null;
       S.esito = r;
       fermaPosizione(); POS.ultima = null;
       vai('fatto');
@@ -1275,8 +1277,9 @@
     assistita: function () {
       if (S.occupato) return;
       S.occupato = true; disegna();
-      chiamaConRiprova('timbraturaAssistita', cred({ motivo: S.problema && S.problema.posizione === 'impreciso' ? 'impreciso' : 'gps' })).then(function (r) {
-        S.occupato = false;
+      if (!S.richiestaAssistita) S.richiestaAssistita = nuovaRichiesta();
+      chiama('timbraturaAssistita', cred({ motivo: S.problema && S.problema.posizione === 'impreciso' ? 'impreciso' : 'gps', richiesta: S.richiestaAssistita })).then(function (r) {
+        S.occupato = false; S.richiestaAssistita = null;
         if (r.ok) { S.messaggio = r.messaggio; vai('home'); caricaStato(true); }
         else if (ACCESSO[r.motivo]) serveAccesso(r);
         else { S.problema = { tipo: 'errore', messaggio: r.messaggio }; vai('problema'); }
@@ -1284,10 +1287,10 @@
     },
     'scegli-pin': function () { if (!S.occupato) scegliPin(); },
     'recupera-pin': function () { if (!S.occupato) recuperaPin(); },
-    'vai-recupero': function () { S.codiceAccesso = soloCifre('codice') || S.codiceAccesso; S.erroreAccesso = ''; S.infoRecupero = ''; vai('recupero'); },
-    'vai-accesso': function () { S.erroreAccesso = ''; vai('accesso'); },
+    'vai-recupero': function () { azzeraRec(); S.codiceAccesso = soloCifre('codice') || S.codiceAccesso; S.erroreAccesso = ''; S.infoRecupero = ''; vai('recupero'); },
+    'vai-accesso': function () { azzeraRec(); S.erroreAccesso = ''; vai('accesso'); },
     'riprova-invio': function () { if (!S.occupato) invia(S.ultimaFoto); },
-    'annulla-invio': function () { togliSospesa(); S.richiesta = null; azzeraAnticipo(); S.tipoScelto = null; S.vaVia = null; vai('home'); caricaStato(true); },
+    'annulla-invio': function () { S.richiesta = null; azzeraAnticipo(); S.tipoScelto = null; S.vaVia = null; vai('home'); caricaStato(true); },
     'anticipo-si': function () {
       if (S.occupato || !S.anticipo) return;
       S.accettoTogli = S.anticipo.tolti;
@@ -1353,6 +1356,8 @@
     if (fn) fn(el);
   });
   app.addEventListener('input', function (ev) {
+    var rc = ev.target.getAttribute && ev.target.getAttribute('data-rec');
+    if (rc) S.rec[rc] = ev.target.value;
     var c = ev.target.getAttribute && ev.target.getAttribute('data-c');
     if (c) S.ric[c] = ev.target.value;
     if (ev.target.getAttribute && ev.target.getAttribute('data-arm')) S.arm.testo = ev.target.value;
