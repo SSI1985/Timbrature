@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- TIMBRATURE MAGAZZINO — versione 2.0 · app dei ragazzi -->
+
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Timbrature">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Timbrature</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space&#43;Grotesk:wght@500;600;700&amp;display=swap">
 <style>
   :root {
     --ink: #15181C; --muted: #5B616B; --soft: #3D434B; --ground: #F4F5F2; --card: #FFFFFF; --line: #E2E4DF;
@@ -159,8 +159,7 @@
     storico: null, storicoErrore: '',
     arm: { aperto: false, testo: '', errore: '' },
     ass: { tipo: 'Ferie', dal: '', al: '', ora: '', nota: '' }, assErrore: '', assMessaggio: '',
-    anticipo: null, accettoTogli: null, ultimaFoto: null,
-    rec: { codice: '', chiave: '', pin1: '', pin2: '' }
+    anticipo: null, accettoTogli: null, ultimaFoto: null
   };
 
   function leggiMem(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return MEM[k] || ''; } }
@@ -177,21 +176,16 @@
     return id;
   }
   function codice() { return leggiMem('tm_cod'); }
-  /**
-   * Link al nuovo indirizzo dell'app. Porta solo un codice che vale una volta e per 15 minuti (non il segreto del telefono):
-   * aprendolo, il sito diventa il telefono registrato e questa vecchia pagina smette di funzionare.
-   */
+  
+
   function linkTrasloco(indirizzo, codiceTr) {
     return indirizzo.split('#')[0] + '#trasloco=' + encodeURIComponent(codiceTr);
   }
   function segreto() { return leggiMem('tm_disp'); }
-  /** Codice + segreto del telefono (creato dal server al collegamento) + identificativo del telefono: vanno in ogni chiamata. */
-  /**
-   * Telefono o computer? Un telefono ha lo schermo a tocco come puntatore principale e uno schermo piccolo.
-   * Computer, portatili (anche con il touch) e tablet risultano «computer»: l'app lì non si apre e il server rifiuta.
-   * Chi usa gli strumenti per sviluppatori può simulare un telefono: per questo resta comunque la regola un account = un telefono.
-   */
-  var APPARECCHIO = null;   // si decide una volta all'apertura: il tipo di apparecchio non cambia
+   
+  
+
+  var APPARECCHIO = null;   
   function apparecchio() {
     if (APPARECCHIO) return APPARECCHIO;
     APPARECCHIO = rilevaApparecchio();
@@ -217,14 +211,14 @@
     if (!SERVER) o.chiediTrasloco = true; Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; }); return o; }
   function descriviTelefono() { var u = navigator.userAgent || ''; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? (/(SM-|Samsung)/i.test(u) ? 'Samsung Android' : 'Android') : 'Browser'; }
 
-  // Indirizzo del programma: vuoto quando l'app gira dentro Google; pieno nella pagina per il sito proprio
-  // (la prepara il pannello: Impostazioni › «Pagina dell'app per il sito»).
+  
+  
   var SERVER = "https://script.google.com/macros/s/AKfycbx8eClxgDkBbAVwqSzjf4hNwqWphFWUkoeolHUXDsku_7UIke0HqfMTi0i2ggwBfv_O7w/exec";
-  /** Versione della pagina: si vede in fondo alla schermata principale (serve a capire se il telefono ha la pagina nuova). */
-  var VERSIONE_APP = '2.0 · 8 dic 12:00';
-  /** Numero dell'armadietto: il ragazzo lo scrive da solo (lo vede solo lui e il responsabile). */
+   
+  var VERSIONE_APP = '2.0 · 23 nov 18:00';
+   
   function armadietto(d) {
-    if (d.armadietto === undefined) return '';   // server vecchio
+    if (d.armadietto === undefined) return '';   
     var a = S.arm;
     if (d.armadietto) {
       return '<div style="display:flex;flex-direction:column;gap:2px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line, #e5e7eb)">' +
@@ -251,7 +245,7 @@
       google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](arg);
     });
   }
-  /** Come chiama, ma se la rete o Google non rispondono riprova da sola (stessa richiesta: niente doppioni). */
+   
   function chiamaConRiprova(fn, arg, attese) {
     attese = attese || [1500, 3000];
     return chiama(fn, arg).catch(function (e) {
@@ -263,7 +257,7 @@
   function nuovaRichiesta() {
     return (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'rq-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
   }
-  /** La timbratura in viaggio resta scritta nel telefono finché il server non risponde: se il browser si chiude, alla riapertura si controlla. */
+   
   function segnaSospesa(id, tipo) { try { window.localStorage.setItem('tm_sospeso', JSON.stringify({ id: id, tipo: tipo, quando: Date.now() })); } catch (e) {} }
   function leggiSospesa() {
     try {
@@ -271,8 +265,6 @@
       return x && Date.now() - x.quando < 12 * 3600 * 1000 ? x : null;
     } catch (e) { return null; }
   }
-  /** Campi della schermata «Registra questo telefono»: restano scritti se il server risponde con un errore. */
-  function azzeraRec() { S.rec = { codice: '', chiave: '', pin1: '', pin2: '' }; }
   function togliSospesa() { try { window.localStorage.removeItem('tm_sospeso'); } catch (e) {} }
   function testoErrore(e) {
     var m = (e && e.message) ? e.message : String(e || '');
@@ -287,7 +279,7 @@
 
   function vai(schermata) { S.schermata = schermata; disegna(); window.scrollTo(0, 0); }
 
-  /* ---------------- SCHERMATE ---------------- */
+   
 
   var VISTE = {
     carico: function () {
@@ -362,13 +354,13 @@
         '</div>' +
         '<form class="card campo" id="form-recupero" style="gap:10px" novalidate>' +
           '<label for="rec-codice">Codice personale</label>' +
-          '<input class="input input-codice" id="rec-codice" data-rec="codice" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.rec.codice || S.codiceAccesso || codice() || '') + '">' +
+          '<input class="input input-codice" id="rec-codice" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.codiceAccesso || codice() || '') + '">' +
           '<label for="rec-chiave">Codice di registrazione (dal responsabile)</label>' +
-          '<input class="input input-codice" id="rec-chiave" data-rec="chiave" type="text" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="ABCD2345" value="' + esc(S.rec.chiave) + '">' +
+          '<input class="input input-codice" id="rec-chiave" type="text" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="ABCD2345">' +
           '<label for="rec-pin1">PIN (6 cifre: anche lo stesso di prima)</label>' +
-          '<input class="input input-codice" id="rec-pin1" data-rec="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.rec.pin1) + '">' +
+          '<input class="input input-codice" id="rec-pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="6">' +
           '<label for="rec-pin2">Scrivilo di nuovo</label>' +
-          '<input class="input input-codice" id="rec-pin2" data-rec="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" value="' + esc(S.rec.pin2) + '">' +
+          '<input class="input input-codice" id="rec-pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="6">' +
           (S.erroreAccesso ? '<span class="errore" role="alert">' + esc(S.erroreAccesso) + '</span>' : '') +
         '</form>' +
         '<div class="spazio"></div>' +
@@ -476,7 +468,7 @@
         '<button class="btn btn-nero" data-a="home">Fatto</button>';
     },
 
-    /* ERRORE DI REGISTRAZIONE: niente è stato confermato dal server. «Riprova» rimanda la stessa richiesta. */
+     
     'errore-invio': function () {
       return '' +
         '<span class="stato-reg stato-ko">Errore di registrazione</span>' +
@@ -489,7 +481,7 @@
         '<button class="btn btn-testo" data-a="annulla-invio">Torna all\'inizio</button>';
     },
 
-    /* Uscita prima dell'orario: il ragazzo vede quanti minuti perde e sceglie se timbrare lo stesso. */
+     
     'va-via': function () {
       var v = S.vaVia || {};
       var motivi = ['Non sto bene', 'Motivo personale o familiare', 'Altro'];
@@ -648,7 +640,7 @@
           (S.storicoErrore ? '<span class="errore" role="alert">' + esc(S.storicoErrore) + '</span>' : '') +
           '<button class="btn btn-blu" data-a="conferma-mese" data-v="' + esc(st.mese) + '"' + (S.occupato ? ' disabled' : '') + '>Confermo le mie ore</button></div>'
         : (c.motivo && !(c.contestata && c.contestata.stato === 'In attesa') ? '<p class="muted" style="font-size:14px;line-height:1.4">' + esc(c.motivo) + '</p>' : '');
-      // 2.0: contestazione (con risposta del responsabile) e PDF del mese
+      
       var finito = st.meseFinito;
       var ct = c.contestata;
       var contestazione = ct ? '<div class="avviso ' + (ct.stato === 'In attesa' ? 'avviso-arancio' : 'avviso-blu') + '" style="text-align:left;flex-direction:column;align-items:flex-start;gap:4px">' +
@@ -752,11 +744,8 @@
     }
   };
 
-  /*
-   * Notifiche del responsabile, divise in «Approvate», «Non approvate» e «Altri avvisi».
-   * Il pallino rosso conta solo quelle mai viste: appena il ragazzo apre la scheda diventano lette,
-   * l'etichetta «Nuova» resta finché la scheda è aperta e poi sparisce.
-   */
+  
+
   function vistiNotifiche() {
     var v = {};
     try { (JSON.parse(leggiMem('tm_visti') || '[]')).forEach(function (k) { v[k] = true; }); } catch (e) {}
@@ -786,7 +775,7 @@
       (S.segnAperte ? gruppo('Approvate', 'chip-verde', di('approvata')) + gruppo('Non approvate', 'chip-rosso', di('rifiutata')) + gruppo('Altri avvisi', 'chip-grigio', di('avviso')) : '') +
       '</section>';
   }
-  /** Apri: segno tutto come letto (il pallino rosso sparisce). Chiudi: spariscono anche le etichette «Nuova». */
+   
   function apriChiudiNotifiche() {
     S.segnAperte = !S.segnAperte;
     if (S.segnAperte && S.d) {
@@ -805,13 +794,13 @@
     if (S.schermata === 'home' && S.d && S.d.prossimo) preparaPosizione();
   }
 
-  /* ---------------- AZIONI ---------------- */
+   
 
   function oggiLocale() {
     var d = new Date();
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
-  /** Minuti dalla mezzanotte secondo l'ora del server (se il telefono ha l'orologio sbagliato non cambia niente). */
+   
   function minutiAdesso() {
     if (S.base) return (S.base.minuti + Math.floor((Date.now() - S.base.client) / 60000)) % 1440;
     var d = new Date();
@@ -830,7 +819,7 @@
     } catch (e) { return null; }
   }
 
-  /** Schermata dei minuti tolti: chiede subito al server il messaggio del responsabile (potrebbe essere nuovo). */
+   
   function aggiornaMessaggioAnticipo() {
     var prima = S.d && S.d.dalResponsabileAnticipo;
     caricaStato(true).then(function () {
@@ -856,7 +845,7 @@
     });
   }
 
-  /** Il server chiede di (ri)collegare il telefono: PIN da scegliere, PIN da inserire o telefono bloccato. */
+   
   var ACCESSO = { codice: true, pin: true, accesso: true, dispositivo: true, 'altro-telefono': true, computer: true };
   function serveAccesso(r) {
     togliMem('tm_stato');
@@ -922,17 +911,14 @@
     S.occupato = true; S.erroreAccesso = ''; disegna();
     chiama('recuperaPin', cred({ codice: c, recupero: rec, nuovoPin: p1, descrizione: descriviTelefono() })).then(function (r) {
       S.occupato = false;
-      if (r.ok) { S.infoRecupero = ''; azzeraRec(); entrato(r, c, 'Telefono registrato: da ora timbri da qui. Il telefono vecchio non funziona più.'); }
+      if (r.ok) { S.infoRecupero = ''; entrato(r, c, 'Telefono registrato: da ora timbri da qui. Il telefono vecchio non funziona più.'); }
       else if (r.motivo === 'computer') vai('computer');
       else { S.erroreAccesso = r.messaggio; disegna(); }
     }).catch(function (e) { S.occupato = false; S.erroreAccesso = testoErrore(e); disegna(); });
   }
 
-  /*
-   * Posizione pronta in anticipo: mentre sei sulla schermata principale il telefono prepara la posizione,
-   * così quando premi «Timbra» non si aspetta il GPS. Parte solo se il permesso è già stato dato,
-   * si ferma da sola dopo 2 minuti e non viene inviata a nessuno finché non timbri.
-   */
+  
+
   var POS = { ultima: null, quando: 0, watch: null, timer: null };
   function preparaPosizione() {
     if (!navigator.geolocation || POS.watch !== null || POS.controllo) return;
@@ -956,7 +942,7 @@
         }, function () { avvia(); });
         return;
       }
-    } catch (e) { /* senza questa funzione si prova lo stesso */ }
+    } catch (e) {   }
     avvia();
   }
   function fermaPosizione() {
@@ -964,12 +950,12 @@
     POS.watch = null;
     clearTimeout(POS.timer);
   }
-  /** La posizione preparata vale solo se è recente (30 secondi) e abbastanza precisa. */
+   
   function posizionePronta() {
     return POS.ultima && Date.now() - POS.quando < 30000 && POS.ultima.acc <= 150 ? POS.ultima : null;
   }
 
-  /** Prima la posizione veloce (rete/Wi-Fi, 1 secondo); il GPS preciso solo se quella non basta. */
+   
   function leggiPosizione() {
     function chiedi(opzioni) {
       return new Promise(function (ok) {
@@ -1010,15 +996,13 @@
     });
   }
 
-  /**
-   * Uscita prima della fine (senza permesso): minuti di lavoro persi, arrotondati per eccesso al blocco
-   * (con 15: alle 17:55 si perdono 15 min). La pausa pranzo non è tempo perso. Il server ricontrolla con la sua ora.
-   */
+  
+
   function calcolaAnticipo(p) {
     var u = p && p.tipo === 'Uscita' ? p.uscita : null;
     if (!u) return null;
     var ora = minutiAdesso();
-    if (ora >= u.limite - (u.tolleranza || 0)) return null;   // dentro la tolleranza d'uscita: è in orario
+    if (ora >= u.limite - (u.tolleranza || 0)) return null;   
     var da = Math.max(ora, u.inizio);
     var persi = Math.max(0, u.limite - da);
     if (u.pausa) persi -= Math.max(0, Math.min(u.limite, u.pausa[1]) - Math.max(da, u.pausa[0]));
@@ -1046,12 +1030,12 @@
         tipoScelto: S.tipoScelto || '', motivoUscita: S.vaVia && S.tipoScelto ? S.vaVia.motivo : '', notaUscita: S.vaVia && S.tipoScelto ? S.vaVia.nota : '' }))
       .then(mostraEsito)
       .catch(function (e) {
-        // ERRORE DI REGISTRAZIONE: la richiesta resta la stessa, così «Riprova» non crea una seconda timbratura
+        
         S.occupato = false; S.erroreInvio = testoErrore(e); vai('errore-invio');
       });
   }
 
-  /** Messaggio personalizzato scritto dal responsabile (testo semplice, mai codice). */
+   
   function bollaResponsabile(testo, idLetto) {
     if (!testo) return '';
     return '<div role="note" style="align-self:stretch;text-align:left;background:#FFF7E0;border:1px solid #F2D27A;border-radius:18px 18px 18px 4px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">' +
@@ -1079,7 +1063,7 @@
     if (ACCESSO[r.motivo]) { S.richiesta = null; serveAccesso(r); return; }
     if (r.motivo !== 'anticipo') S.richiesta = null;
     if (r.motivo === 'anticipo') {
-      // l'ora del server dice che si perdono più minuti di quelli accettati (o il telefono ha l'ora sbagliata): richiedo
+      
       var blocco = S.d && S.d.prossimo && S.d.prossimo.uscita ? S.d.prossimo.uscita.blocco : 1;
       S.anticipo = { ora: r.ora, limite: r.limite, tolti: r.tolti, blocco: blocco, daServer: true };
       S.accettoTogli = null;
@@ -1300,14 +1284,14 @@
     },
     'scegli-pin': function () { if (!S.occupato) scegliPin(); },
     'recupera-pin': function () { if (!S.occupato) recuperaPin(); },
-    'vai-recupero': function () { azzeraRec(); S.codiceAccesso = soloCifre('codice') || S.codiceAccesso; S.erroreAccesso = ''; S.infoRecupero = ''; vai('recupero'); },
-    'vai-accesso': function () { azzeraRec(); S.erroreAccesso = ''; vai('accesso'); },
+    'vai-recupero': function () { S.codiceAccesso = soloCifre('codice') || S.codiceAccesso; S.erroreAccesso = ''; S.infoRecupero = ''; vai('recupero'); },
+    'vai-accesso': function () { S.erroreAccesso = ''; vai('accesso'); },
     'riprova-invio': function () { if (!S.occupato) invia(S.ultimaFoto); },
-    'annulla-invio': function () { S.richiesta = null; azzeraAnticipo(); S.tipoScelto = null; S.vaVia = null; vai('home'); caricaStato(true); },
+    'annulla-invio': function () { togliSospesa(); S.richiesta = null; azzeraAnticipo(); S.tipoScelto = null; S.vaVia = null; vai('home'); caricaStato(true); },
     'anticipo-si': function () {
       if (S.occupato || !S.anticipo) return;
       S.accettoTogli = S.anticipo.tolti;
-      if (S.anticipo.daServer && S.posizione) invia(S.ultimaFoto);   // posizione appena letta: si rimanda subito
+      if (S.anticipo.daServer && S.posizione) invia(S.ultimaFoto);   
       else avviaTimbratura();
     },
     'anticipo-no': function () { azzeraAnticipo(); S.tipoScelto = null; S.vaVia = null; S.messaggio = ''; if (S.d) vai('home'); },
@@ -1371,8 +1355,6 @@
   app.addEventListener('input', function (ev) {
     var c = ev.target.getAttribute && ev.target.getAttribute('data-c');
     if (c) S.ric[c] = ev.target.value;
-    var rc = ev.target.getAttribute && ev.target.getAttribute('data-rec');
-    if (rc) S.rec[rc] = ev.target.value;
     if (ev.target.getAttribute && ev.target.getAttribute('data-arm')) S.arm.testo = ev.target.value;
     if (c === 'data' && S.schermata === 'manuale') disegna();
     if (ev.target.getAttribute && ev.target.getAttribute('data-contesta') && S.contesta) S.contesta.motivo = ev.target.value;
@@ -1401,10 +1383,10 @@
     if (document.visibilityState === 'hidden') fermaPosizione();
   });
 
-  // Solo dal telefono: sul computer l'app non parte nemmeno (e il server rifiuta comunque)
+  
   if (apparecchio() !== 'telefono') { vai('computer'); return; }
   function avvia() {
-    // Apertura istantanea: se c'è la schermata di oggi già salvata la mostra subito e intanto la aggiorna.
+    
     var ricordati = codice() ? datiRicordati() : null;
     if (ricordati) {
       S.d = ricordati;
@@ -1414,7 +1396,7 @@
       caricaStato(false);
     }
   }
-  // Arrivo dal vecchio link di Google: il codice di passaggio (una volta sola, 15 minuti) si scambia con il server
+  
   var tr = /[#&]trasloco=([A-Za-z0-9_-]+)/.exec(location.hash || '');
   if (tr) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   if (tr && SERVER) {
